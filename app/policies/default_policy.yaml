@@ -1,0 +1,28 @@
+# Graduated Autonomy Engine Default Governance Policy Configuration
+
+# Risk thresholds mapping to qualitative risk levels.
+# Scores <= low are mapped to 'Low' risk.
+# Scores <= medium are mapped to 'Medium' risk.
+# Scores > medium are mapped to 'High' risk.
+thresholds:
+  low: 30
+  medium: 70
+
+# Configurable factor weights. Must sum to 1.0.
+# Higher weights mean the factor contributes more to the overall risk score.
+weights:
+  reversibility: 0.35
+  data_scope: 0.25
+  regulatory: 0.20
+  confidence: 0.20
+
+# Governance recommendations mapped to each risk level.
+recommendations:
+  low: "Autonomous Execution"
+  medium: "User Confirmation Required"
+  high: "Human Review Required"
+
+# Feature flags to enable or disable governance rules/checks.
+features:
+  policy_checks_enabled: true
+  override_allowed: false
