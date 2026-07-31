@@ -1,227 +1,235 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Graduated Autonomy Engine - AI Action Submission</title>
-  <link
-    href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/css/bootstrap.min.css"
-    rel="stylesheet"
-  />
-</head>
-<body class="bg-light">
-  <div class="container py-5">
-    <div class="row justify-content-center">
-      <div class="col-lg-8">
-        <div class="text-center mb-4">
-          <h1 class="display-5 fw-bold">Graduated Autonomy Engine</h1>
-          <p class="text-muted fs-5">AI Action Submission</p>
+{% extends "base.html" %}
+
+{% block title %}Submit Action{% endblock %}
+{% block page_title %}Submit Action{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════════
+   PAGE HEADER
+════════════════════════════════════════════════════════════ #}
+<div class="gae-page-header">
+  <div>
+    <h1 class="gae-page-header__title">Submit Action</h1>
+    <p class="gae-page-header__subtitle">
+      Register an AI agent action for risk assessment and governance review.
+    </p>
+  </div>
+  <div class="gae-page-header__actions">
+    <a href="/dashboard" class="btn gae-btn-outline">
+      <i class="bi bi-arrow-left me-2"></i>Back to Dashboard
+    </a>
+  </div>
+</div>
+
+{# Notification area — populated by action_submission.js #}
+<div id="alertContainer" aria-live="polite" aria-atomic="true" class="mb-4"></div>
+
+{# ═══════════════════════════════════════════════════════════
+   FORM
+════════════════════════════════════════════════════════════ #}
+<div class="row justify-content-center">
+  <div class="col-12 col-lg-8 col-xl-7">
+
+    <form id="actionForm" novalidate autocomplete="off">
+
+      {# ── Card 1: Agent Information ──────────────────────── #}
+      <div class="gae-card mb-4">
+        <div class="gae-card__header">
+          <h2 class="gae-card__title">
+            <i class="bi bi-robot me-2" style="color:var(--gae-brand-primary)"></i>
+            Agent Information
+          </h2>
         </div>
+        <div class="gae-card__body">
+          <div class="row g-3">
 
-        <div class="card shadow-sm">
-          <div class="card-body p-4">
-            <form id="actionForm" novalidate>
-              <div class="mb-3">
-                <label for="agentName" class="form-label">Agent Name</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="agentName"
-                  name="agent_name"
-                  required
-                  minlength="1"
-                  maxlength="100"
-                  placeholder="e.g. sales-agent-01"
-                />
-                <div class="invalid-feedback">Agent name is required.</div>
-              </div>
+            {# Agent Name #}
+            <div class="col-12 col-sm-6">
+              <label for="agentName" class="gae-form-label">
+                Agent Name <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control gae-form-control"
+                id="agentName"
+                name="agent_name"
+                required
+                minlength="1"
+                maxlength="100"
+                placeholder="e.g. sales-agent-01"
+              />
+              <div class="gae-form-hint">Unique identifier of the requesting agent.</div>
+              <div class="invalid-feedback">Agent name is required (max 100 characters).</div>
+            </div>
 
-              <div class="mb-3">
-                <label for="actionType" class="form-label">Action Type</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="actionType"
-                  name="action_type"
-                  required
-                  minlength="1"
-                  maxlength="100"
-                  placeholder="e.g. update_record"
-                />
-                <div class="invalid-feedback">Action type is required.</div>
-              </div>
+            {# Submitted By #}
+            <div class="col-12 col-sm-6">
+              <label for="userName" class="gae-form-label">
+                Submitted By <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control gae-form-control"
+                id="userName"
+                name="submitted_by"
+                required
+                minlength="1"
+                maxlength="100"
+                placeholder="e.g. john.doe"
+              />
+              <div class="gae-form-hint">Person or system initiating this submission.</div>
+              <div class="invalid-feedback">Submitted by is required (max 100 characters).</div>
+            </div>
 
-              <div class="mb-3">
-                <label for="description" class="form-label">Description</label>
-                <textarea
-                  class="form-control"
-                  id="description"
-                  name="description"
-                  rows="3"
-                  required
-                  minlength="1"
-                  placeholder="Describe what the agent intends to do"
-                ></textarea>
-                <div class="invalid-feedback">Description is required.</div>
-              </div>
-
-              <div class="mb-3">
-                <label for="domain" class="form-label">Domain</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="domain"
-                  name="domain"
-                  required
-                  minlength="1"
-                  maxlength="100"
-                  placeholder="e.g. finance, healthcare"
-                />
-                <div class="invalid-feedback">Domain is required.</div>
-              </div>
-
-              <div class="mb-3">
-                <label for="recordsAffected" class="form-label">Records Affected</label>
-                <input
-                  type="number"
-                  class="form-control"
-                  id="recordsAffected"
-                  name="records_affected"
-                  required
-                  min="1"
-                  value="1"
-                />
-                <div class="invalid-feedback">Records affected must be at least 1.</div>
-              </div>
-
-              <div class="mb-3">
-                <label for="confidence" class="form-label">
-                  Confidence: <span id="confidenceValue">75</span>%
-                </label>
-                <input
-                  type="range"
-                  class="form-range"
-                  id="confidence"
-                  name="confidence"
-                  min="0"
-                  max="100"
-                  step="1"
-                  value="75"
-                />
-              </div>
-
-              <div class="mb-4">
-                <label for="userName" class="form-label">User Name</label>
-                <input
-                  type="text"
-                  class="form-control"
-                  id="userName"
-                  name="submitted_by"
-                  required
-                  minlength="1"
-                  maxlength="100"
-                  placeholder="Your name"
-                />
-                <div class="invalid-feedback">User name is required.</div>
-              </div>
-
-              <div class="d-grid">
-                <button
-                  type="submit"
-                  class="btn btn-primary btn-lg"
-                  id="submitBtn"
-                >
-                  <span
-                    class="spinner-border spinner-border-sm me-2 d-none"
-                    id="loadingSpinner"
-                    role="status"
-                    aria-hidden="true"
-                  ></span>
-                  Submit Action
-                </button>
-              </div>
-            </form>
-
-            <div id="alertContainer" class="mt-4"></div>
           </div>
         </div>
       </div>
-    </div>
-  </div>
 
-  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
-  <script>
-    const confidenceInput = document.getElementById("confidence");
-    const confidenceValue = document.getElementById("confidenceValue");
-    const form = document.getElementById("actionForm");
-    const submitBtn = document.getElementById("submitBtn");
-    const loadingSpinner = document.getElementById("loadingSpinner");
-    const alertContainer = document.getElementById("alertContainer");
-
-    confidenceInput.addEventListener("input", () => {
-      confidenceValue.textContent = confidenceInput.value;
-    });
-
-    function showAlert(type, message) {
-      alertContainer.innerHTML = `
-        <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-          ${message}
-          <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      {# ── Card 2: Action Details ─────────────────────────── #}
+      <div class="gae-card mb-4">
+        <div class="gae-card__header">
+          <h2 class="gae-card__title">
+            <i class="bi bi-lightning-charge me-2" style="color:var(--gae-warning)"></i>
+            Action Details
+          </h2>
         </div>
-      `;
-    }
+        <div class="gae-card__body">
+          <div class="row g-3">
 
-    function setLoading(isLoading) {
-      submitBtn.disabled = isLoading;
-      loadingSpinner.classList.toggle("d-none", !isLoading);
-    }
+            {# Action Type #}
+            <div class="col-12 col-sm-6">
+              <label for="actionType" class="gae-form-label">
+                Action Type <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control gae-form-control"
+                id="actionType"
+                name="action_type"
+                required
+                minlength="1"
+                maxlength="100"
+                placeholder="e.g. update_records"
+              />
+              <div class="gae-form-hint">Category of operation being performed.</div>
+              <div class="invalid-feedback">Action type is required (max 100 characters).</div>
+            </div>
 
-    form.addEventListener("submit", async (event) => {
-      event.preventDefault();
-      event.stopPropagation();
+            {# Domain #}
+            <div class="col-12 col-sm-6">
+              <label for="domain" class="gae-form-label">
+                Domain <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <input
+                type="text"
+                class="form-control gae-form-control"
+                id="domain"
+                name="domain"
+                required
+                minlength="1"
+                maxlength="100"
+                placeholder="e.g. finance, healthcare"
+              />
+              <div class="gae-form-hint">Business domain this action operates in.</div>
+              <div class="invalid-feedback">Domain is required (max 100 characters).</div>
+            </div>
 
-      if (!form.checkValidity()) {
-        form.classList.add("was-validated");
-        return;
-      }
+            {# Description #}
+            <div class="col-12">
+              <label for="description" class="gae-form-label">
+                Description <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <textarea
+                class="form-control gae-form-control"
+                id="description"
+                name="description"
+                rows="3"
+                required
+                minlength="1"
+                placeholder="Describe the intent and scope of this action…"
+              ></textarea>
+              <div class="gae-form-hint">Provide a clear, concise description of what the agent intends to do.</div>
+              <div class="invalid-feedback">Description is required.</div>
+            </div>
 
-      const payload = {
-        agent_name: document.getElementById("agentName").value.trim(),
-        action_type: document.getElementById("actionType").value.trim(),
-        description: document.getElementById("description").value.trim(),
-        domain: document.getElementById("domain").value.trim(),
-        records_affected: Number(document.getElementById("recordsAffected").value),
-        confidence: Number(confidenceInput.value) / 100,
-        submitted_by: document.getElementById("userName").value.trim(),
-        status: "PENDING",
-      };
+          </div>
+        </div>
+      </div>
 
-      setLoading(true);
-      alertContainer.innerHTML = "";
+      {# ── Card 3: Risk Parameters ────────────────────────── #}
+      <div class="gae-card mb-4">
+        <div class="gae-card__header">
+          <h2 class="gae-card__title">
+            <i class="bi bi-shield-half me-2" style="color:var(--gae-danger)"></i>
+            Risk Parameters
+          </h2>
+        </div>
+        <div class="gae-card__body">
+          <div class="row g-3">
 
-      try {
-        const response = await fetch("/actions", {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify(payload),
-        });
+            {# Records Affected #}
+            <div class="col-12 col-sm-6">
+              <label for="recordsAffected" class="gae-form-label">
+                Records Affected <span class="gae-required" aria-label="required">*</span>
+              </label>
+              <input
+                type="number"
+                class="form-control gae-form-control"
+                id="recordsAffected"
+                name="records_affected"
+                required
+                min="1"
+                value="1"
+              />
+              <div class="gae-form-hint">Number of records this action will modify (minimum 1).</div>
+              <div class="invalid-feedback">Must be at least 1.</div>
+            </div>
 
-        if (!response.ok) {
-          const error = await response.json().catch(() => ({}));
-          throw new Error(error.detail || `Request failed with status ${response.status}`);
-        }
+            {# Confidence Slider #}
+            <div class="col-12 col-sm-6">
+              <label for="confidence" class="gae-form-label">
+                Agent Confidence —&nbsp;<span id="confidenceValue" class="gae-confidence-value">75</span>%
+              </label>
+              <input
+                type="range"
+                class="form-range gae-form-range mt-2"
+                id="confidence"
+                name="confidence"
+                min="0"
+                max="100"
+                step="1"
+                value="75"
+              />
+              <div class="gae-form-hint">How confident the agent is in this action (0–100%).</div>
+            </div>
 
-        const result = await response.json();
-        showAlert("success", `Action submitted successfully (ID: ${result.id}).`);
-        form.reset();
-        form.classList.remove("was-validated");
-        confidenceValue.textContent = "75";
-      } catch (error) {
-        showAlert("danger", `Failed to submit action: ${error.message}`);
-      } finally {
-        setLoading(false);
-      }
-    });
-  </script>
-</body>
-</html>
+          </div>
+        </div>
+      </div>
+
+      {# ── Form Actions ───────────────────────────────────── #}
+      <div class="d-flex gap-2 justify-content-end">
+        <button type="reset" class="btn gae-btn-outline" id="resetBtn">
+          <i class="bi bi-x-circle me-2"></i>Clear
+        </button>
+        <button type="submit" class="btn gae-btn-primary px-4" id="submitBtn">
+          <span
+            class="spinner-border spinner-border-sm me-2 d-none"
+            id="loadingSpinner"
+            role="status"
+            aria-hidden="true"
+          ></span>
+          <i class="bi bi-send me-2" id="submitIcon"></i>Submit Action
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/action_submission.js"></script>
+{% endblock %}

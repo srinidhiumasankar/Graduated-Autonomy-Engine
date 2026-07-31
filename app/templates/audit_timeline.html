@@ -1,0 +1,217 @@
+{% extends "base.html" %}
+
+{% block title %}Audit Timeline{% endblock %}
+{% block page_title %}Audit Timeline{% endblock %}
+
+{% block head %}
+<style>
+  /* GAE Vertical Timeline styling */
+  .gae-timeline {
+    position: relative;
+    padding: 1rem 0;
+  }
+  .gae-timeline::before {
+    content: '';
+    position: absolute;
+    left: 21px;
+    top: 0;
+    bottom: 0;
+    width: 2px;
+    background: var(--gae-border);
+  }
+  
+  .gae-timeline-item {
+    position: relative;
+    padding-left: 55px;
+    margin-bottom: 2rem;
+  }
+  .gae-timeline-item:last-child {
+    margin-bottom: 0;
+  }
+  
+  .gae-timeline-badge {
+    position: absolute;
+    left: 0;
+    top: 2px;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    background: var(--gae-surface);
+    border: 2px solid var(--gae-border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 1.2rem;
+    color: var(--gae-text-secondary);
+    box-shadow: var(--gae-shadow-sm);
+    z-index: 2;
+  }
+  
+  /* Timeline Badge Color Variants based on status/event */
+  .gae-timeline-item--success .gae-timeline-badge {
+    border-color: var(--gae-success);
+    background: var(--gae-success-bg);
+    color: var(--gae-success);
+  }
+  .gae-timeline-item--warning .gae-timeline-badge {
+    border-color: var(--gae-warning);
+    background: var(--gae-warning-bg);
+    color: var(--gae-warning);
+  }
+  .gae-timeline-item--danger .gae-timeline-badge {
+    border-color: var(--gae-danger);
+    background: var(--gae-danger-bg);
+    color: var(--gae-danger);
+  }
+  .gae-timeline-item--info .gae-timeline-badge {
+    border-color: var(--gae-info);
+    background: var(--gae-info-bg);
+    color: var(--gae-info);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════════
+   PAGE HEADER
+════════════════════════════════════════════════════════════ #}
+<div class="gae-page-header">
+  <div>
+    <h1 class="gae-page-header__title">Audit Timeline</h1>
+    <p class="gae-page-header__subtitle">
+      Immutable ledger of policy decisions, human reviews, and execution events.
+    </p>
+  </div>
+</div>
+
+{# ═══════════════════════════════════════════════════════════
+   FILTERS TOOLBAR
+════════════════════════════════════════════════════════════ #}
+<div class="gae-card mb-4">
+  <div class="gae-card__body py-3">
+    <form id="filterForm" class="row g-3 align-items-end">
+      
+      {# Search Action ID #}
+      <div class="col-12 col-md-3">
+        <label for="filterActionId" class="gae-form-label">Search Action ID</label>
+        <div class="input-group">
+          <span class="input-group-text bg-light border-end-0" style="border-radius: var(--gae-radius-sm) 0 0 var(--gae-radius-sm)"><i class="bi bi-search"></i></span>
+          <input type="text" class="form-control gae-form-control border-start-0" id="filterActionId" placeholder="UUID prefix...">
+        </div>
+      </div>
+      
+      {# Filter Status #}
+      <div class="col-6 col-md-2">
+        <label for="filterStatus" class="gae-form-label">Execution Status</label>
+        <select class="form-select gae-form-control" id="filterStatus">
+          <option value="">All Statuses</option>
+          <option value="EXECUTED">EXECUTED</option>
+          <option value="PENDING">PENDING</option>
+          <option value="CANCELLED">CANCELLED</option>
+        </select>
+      </div>
+
+      {# Filter Decision #}
+      <div class="col-6 col-md-3">
+        <label for="filterDecision" class="gae-form-label">Autonomy Level</label>
+        <select class="form-select gae-form-control" id="filterDecision">
+          <option value="">All Decisions</option>
+          <option value="AUTONOMOUS_EXECUTION">AUTONOMOUS_EXECUTION</option>
+          <option value="USER_CONFIRMATION">USER_CONFIRMATION</option>
+          <option value="HUMAN_REVIEW">HUMAN_REVIEW</option>
+        </select>
+      </div>
+
+      {# Sort Order #}
+      <div class="col-6 col-md-2">
+        <label for="filterSort" class="gae-form-label">Chronology</label>
+        <select class="form-select gae-form-control" id="filterSort">
+          <option value="desc">Latest First</option>
+          <option value="asc">Oldest First</option>
+        </select>
+      </div>
+
+      {# Filter Buttons #}
+      <div class="col-6 col-md-2 d-flex gap-2">
+        <button type="submit" class="btn gae-btn-primary flex-grow-1" id="applyFiltersBtn">
+          Apply
+        </button>
+        <button type="reset" class="btn gae-btn-outline" id="resetFiltersBtn" title="Clear Filters">
+          <i class="bi bi-arrow-counterclockwise"></i>
+        </button>
+      </div>
+
+    </form>
+  </div>
+</div>
+
+{# Alert messages #}
+<div id="alertContainer" class="mb-4" aria-live="polite"></div>
+
+{# ═══════════════════════════════════════════════════════════
+   STATES
+════════════════════════════════════════════════════════════ #}
+<div id="stateContainer">
+
+  {# 1. LOADING STATE #}
+  <div id="loadingState" class="text-center py-5">
+    <div class="spinner-border text-primary mb-3" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <h4 class="text-secondary fw-normal">Querying Audit Ledger...</h4>
+  </div>
+
+  {# 2. ERROR STATE #}
+  <div id="errorState" class="d-none py-4 text-center">
+    <div class="gae-alert gae-alert--danger mb-4 mx-auto" style="max-width: 600px;" role="alert">
+      <i class="bi bi-exclamation-triangle-fill gae-alert__icon"></i>
+      <div class="gae-alert__body text-start">
+        <div class="gae-alert__title">Query Failure</div>
+        <div class="gae-alert__message" id="errorMessage">Could not retrieve audit timeline logs from backend database.</div>
+      </div>
+    </div>
+    <button class="btn gae-btn-primary px-4" id="retryBtn">
+      <i class="bi bi-arrow-clockwise me-2"></i>Retry
+    </button>
+  </div>
+
+  {# 3. EMPTY STATE #}
+  <div id="emptyState" class="d-none text-center py-5">
+    <div class="mb-4">
+      <i class="bi bi-journal-x" style="font-size: 4.5rem; color: var(--gae-text-muted)"></i>
+    </div>
+    <h3>No Audit Records Found</h3>
+    <p class="text-muted mb-0">No entries match the specified filters. Try adjusting your query criteria.</p>
+  </div>
+
+  {# 4. DATA PRESENTATION STATE #}
+  <div id="dataState" class="d-none">
+    
+    {# Vertical Timeline #}
+    <div class="gae-timeline" id="timelineContainer">
+      {# Entries injected here #}
+    </div>
+
+    {# Pagination #}
+    <div class="d-flex justify-content-between align-items-center mt-4 bg-light p-3 rounded border">
+      <span class="text-muted small" id="paginationStatus">Showing records 1 - 0</span>
+      <div class="d-flex gap-2">
+        <button class="btn btn-sm gae-btn-outline" id="prevPageBtn" disabled>
+          <i class="bi bi-chevron-left me-1"></i>Previous
+        </button>
+        <button class="btn btn-sm gae-btn-outline" id="nextPageBtn" disabled>
+          Next<i class="bi bi-chevron-right ms-1"></i>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/audit_timeline.js"></script>
+{% endblock %}

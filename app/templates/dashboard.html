@@ -1,0 +1,286 @@
+{% extends "base.html" %}
+
+{% block title %}Dashboard{% endblock %}
+{% block page_title %}Dashboard{% endblock %}
+
+{% block content %}
+
+<!-- ═══════════════════════════════════════════════════════════
+     PAGE HEADER
+════════════════════════════════════════════════════════════ -->
+<div class="gae-page-header">
+  <div>
+    <h1 class="gae-page-header__title">Governance Overview</h1>
+    <p class="gae-page-header__subtitle">
+      Real-time status of AI actions across all risk levels and workflows.
+    </p>
+  </div>
+  <div class="gae-page-header__actions">
+    <a href="/submit" class="btn gae-btn-primary">
+      <i class="bi bi-plus-circle me-2"></i>Submit Action
+    </a>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STAT CARDS — ROW 1: Total + Risk Levels
+════════════════════════════════════════════════════════════ -->
+<div class="row g-4 mb-4">
+
+  <!-- Total Actions -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="gae-stat-card gae-stat-card--primary">
+      <div class="gae-stat-card__icon">
+        <i class="bi bi-activity"></i>
+      </div>
+      <div class="gae-stat-card__body">
+        <span class="gae-stat-card__label">Total Actions</span>
+        <span class="gae-stat-card__value" id="statTotalActions">248</span>
+        <span class="gae-stat-card__delta gae-stat-card__delta--up">
+          <i class="bi bi-arrow-up-short"></i>12 today
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Low Risk -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="gae-stat-card gae-stat-card--success">
+      <div class="gae-stat-card__icon">
+        <i class="bi bi-shield-check"></i>
+      </div>
+      <div class="gae-stat-card__body">
+        <span class="gae-stat-card__label">Low Risk</span>
+        <span class="gae-stat-card__value" id="statLowRisk">164</span>
+        <span class="gae-stat-card__delta">
+          <i class="bi bi-lightning-charge"></i>Auto-executed
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Medium Risk -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="gae-stat-card gae-stat-card--warning">
+      <div class="gae-stat-card__icon">
+        <i class="bi bi-shield-exclamation"></i>
+      </div>
+      <div class="gae-stat-card__body">
+        <span class="gae-stat-card__label">Medium Risk</span>
+        <span class="gae-stat-card__value" id="statMediumRisk">57</span>
+        <span class="gae-stat-card__delta">
+          <i class="bi bi-person-check"></i>User confirmed
+        </span>
+      </div>
+    </div>
+  </div>
+
+  <!-- High Risk -->
+  <div class="col-12 col-sm-6 col-xl-3">
+    <div class="gae-stat-card gae-stat-card--danger">
+      <div class="gae-stat-card__icon">
+        <i class="bi bi-shield-x"></i>
+      </div>
+      <div class="gae-stat-card__body">
+        <span class="gae-stat-card__label">High Risk</span>
+        <span class="gae-stat-card__value" id="statHighRisk">27</span>
+        <span class="gae-stat-card__delta">
+          <i class="bi bi-people"></i>Human review
+        </span>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     STAT CARDS — ROW 2: Workflow State
+════════════════════════════════════════════════════════════ -->
+<div class="row g-4 mb-5">
+
+  <!-- Pending Confirmations -->
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="gae-metric-card">
+      <div class="gae-metric-card__header">
+        <span class="gae-metric-card__icon gae-metric-card__icon--amber">
+          <i class="bi bi-hourglass-split"></i>
+        </span>
+        <span class="gae-metric-card__label">Pending Confirmations</span>
+      </div>
+      <div class="gae-metric-card__value" id="statPendingConf">8</div>
+      <div class="gae-metric-card__bar">
+        <div class="gae-metric-card__bar-fill gae-metric-card__bar-fill--amber"
+             style="width: 32%"></div>
+      </div>
+      <span class="gae-metric-card__sub">Awaiting user approval</span>
+    </div>
+  </div>
+
+  <!-- Pending Reviews -->
+  <div class="col-12 col-sm-6 col-lg-4">
+    <div class="gae-metric-card">
+      <div class="gae-metric-card__header">
+        <span class="gae-metric-card__icon gae-metric-card__icon--rose">
+          <i class="bi bi-person-lines-fill"></i>
+        </span>
+        <span class="gae-metric-card__label">Pending Reviews</span>
+      </div>
+      <div class="gae-metric-card__value" id="statPendingReviews">3</div>
+      <div class="gae-metric-card__bar">
+        <div class="gae-metric-card__bar-fill gae-metric-card__bar-fill--rose"
+             style="width: 12%"></div>
+      </div>
+      <span class="gae-metric-card__sub">Awaiting reviewer decision</span>
+    </div>
+  </div>
+
+  <!-- Completed Executions -->
+  <div class="col-12 col-sm-12 col-lg-4">
+    <div class="gae-metric-card">
+      <div class="gae-metric-card__header">
+        <span class="gae-metric-card__icon gae-metric-card__icon--teal">
+          <i class="bi bi-check2-circle"></i>
+        </span>
+        <span class="gae-metric-card__label">Completed Executions</span>
+      </div>
+      <div class="gae-metric-card__value" id="statCompleted">221</div>
+      <div class="gae-metric-card__bar">
+        <div class="gae-metric-card__bar-fill gae-metric-card__bar-fill--teal"
+             style="width: 89%"></div>
+      </div>
+      <span class="gae-metric-card__sub">89% completion rate</span>
+    </div>
+  </div>
+
+</div>
+
+<!-- ═══════════════════════════════════════════════════════════
+     LOWER SECTION: Activity Table + Quick Actions
+════════════════════════════════════════════════════════════ -->
+<div class="row g-4">
+
+  <!-- Recent Activity -->
+  <div class="col-12 col-lg-8">
+    <div class="gae-card h-100">
+      <div class="gae-card__header">
+        <h2 class="gae-card__title">
+          <i class="bi bi-clock-history me-2"></i>Recent Activity
+        </h2>
+        <a href="/audit" class="gae-card__action-link">
+          View All <i class="bi bi-arrow-right ms-1"></i>
+        </a>
+      </div>
+      <div class="gae-card__body p-0">
+        <div class="table-responsive">
+          <table class="table gae-table mb-0">
+            <thead>
+              <tr>
+                <th>Action ID</th>
+                <th>Agent</th>
+                <th>Type</th>
+                <th>Risk</th>
+                <th>Decision</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentActivityBody">
+              <!-- Dynamically populated by dashboard.js -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Quick Actions + Risk Breakdown -->
+  <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+
+    <!-- Quick Actions -->
+    <div class="gae-card">
+      <div class="gae-card__header">
+        <h2 class="gae-card__title">
+          <i class="bi bi-lightning me-2"></i>Quick Actions
+        </h2>
+      </div>
+      <div class="gae-card__body d-flex flex-column gap-2">
+        <a href="/submit" class="btn gae-btn-primary w-100 text-start">
+          <i class="bi bi-plus-circle me-2"></i>Submit New Action
+        </a>
+        <a href="/workflow" class="btn gae-btn-outline w-100 text-start">
+          <i class="bi bi-diagram-3 me-2"></i>View Workflow
+        </a>
+        <a href="/audit" class="btn gae-btn-outline w-100 text-start">
+          <i class="bi bi-journal-check me-2"></i>Audit Logs
+        </a>
+      </div>
+    </div>
+
+    <!-- Risk Distribution -->
+    <div class="gae-card flex-grow-1">
+      <div class="gae-card__header">
+        <h2 class="gae-card__title">
+          <i class="bi bi-pie-chart me-2"></i>Risk Distribution
+        </h2>
+      </div>
+      <div class="gae-card__body">
+
+        <div class="gae-risk-bar mb-3">
+          <div class="gae-risk-bar__label">
+            <span class="gae-risk-bar__name">
+              <span class="gae-risk-bar__dot gae-risk-bar__dot--success"></span>Low
+            </span>
+            <span class="gae-risk-bar__pct" id="pctLowVal">0%</span>
+          </div>
+          <div class="progress gae-progress">
+            <div class="progress-bar gae-progress__fill gae-progress__fill--success"
+                 id="pctLowBar"
+                 role="progressbar" style="width: 0%"
+                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <div class="gae-risk-bar mb-3">
+          <div class="gae-risk-bar__label">
+            <span class="gae-risk-bar__name">
+              <span class="gae-risk-bar__dot gae-risk-bar__dot--warning"></span>Medium
+            </span>
+            <span class="gae-risk-bar__pct" id="pctMediumVal">0%</span>
+          </div>
+          <div class="progress gae-progress">
+            <div class="progress-bar gae-progress__fill gae-progress__fill--warning"
+                 id="pctMediumBar"
+                 role="progressbar" style="width: 0%"
+                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <div class="gae-risk-bar">
+          <div class="gae-risk-bar__label">
+            <span class="gae-risk-bar__name">
+              <span class="gae-risk-bar__dot gae-risk-bar__dot--danger"></span>High
+            </span>
+            <span class="gae-risk-bar__pct" id="pctHighVal">0%</span>
+          </div>
+          <div class="progress gae-progress">
+            <div class="progress-bar gae-progress__fill gae-progress__fill--danger"
+                 id="pctHighBar"
+                 role="progressbar" style="width: 0%"
+                 aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+          </div>
+        </div>
+
+        <hr class="gae-divider mt-4 mb-3" />
+
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="gae-text-muted small">Governance policy</span>
+          <span class="gae-badge gae-badge--info">default_policy.yaml</span>
+        </div>
+
+      </div>
+    </div>
+
+  </div><!-- /col -->
+
+</div><!-- /row -->
+
+{% endblock %}

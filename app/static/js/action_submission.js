@@ -35,6 +35,13 @@
       loadingSpinner,
       alertContainer,
     }));
+
+    // Restore confidence display and clear validation state on Clear button.
+    form.addEventListener("reset", () => {
+      if (confidenceValue) confidenceValue.textContent = "75";
+      form.classList.remove("was-validated");
+      clearAlerts(alertContainer);
+    });
   });
 
   /**
@@ -82,9 +89,12 @@
       showAlert(
         alertContainer,
         "success",
-        `Action submitted successfully (ID: ${result.id ?? "n/a"}).`
+        `Action submitted successfully (ID: ${result.id ?? "n/a"}). Evaluating risk and redirecting to decision dashboard...`
       );
       resetForm(form, confidenceValue);
+      setTimeout(() => {
+        window.location.href = `/workflow?action_id=${result.id}`;
+      }, 1500);
     } catch (error) {
       console.error("Action submission failed:", error);
       showAlert(
@@ -137,15 +147,28 @@
     }
   }
 
-  /** Renders a Bootstrap alert inside the provided container. */
+  /** Renders a GAE-styled alert inside the provided container. */
   function showAlert(container, type, message) {
     if (!container) return;
+    const cfg = {
+      success: { icon: "bi-check-circle-fill", title: "Action Submitted Successfully" },
+      danger: { icon: "bi-exclamation-triangle-fill", title: "Submission Failed" },
+    };
+    const { icon, title } = cfg[type] ?? { icon: "bi-info-circle-fill", title: "Notice" };
     container.innerHTML = `
-      <div class="alert alert-${type} alert-dismissible fade show" role="alert">
-        ${escapeHtml(message)}
-        <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+      <div class="gae-alert gae-alert--${type}" role="alert">
+        <i class="bi ${icon} gae-alert__icon"></i>
+        <div class="gae-alert__body">
+          <div class="gae-alert__title">${title}</div>
+          <div class="gae-alert__message">${escapeHtml(message)}</div>
+        </div>
+        <button class="gae-alert__close" aria-label="Dismiss"
+                onclick="this.closest('.gae-alert').remove()">
+          <i class="bi bi-x-lg"></i>
+        </button>
       </div>
     `;
+    container.scrollIntoView({ behavior: "smooth", block: "nearest" });
   }
 
   /** Removes any existing alerts from the container. */
@@ -156,10 +179,10 @@
   /** Minimal HTML escape to prevent injection in alerts. */
   function escapeHtml(value) {
     return String(value)
-      .replace(/&/g, "&")
-      .replace(/</g, "<")
-      .replace(/>/g, ">")
-      .replace(/"/g, """)
-      .replace(/'/g, "'");
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/'/g, "&#39;");
   }
 })();

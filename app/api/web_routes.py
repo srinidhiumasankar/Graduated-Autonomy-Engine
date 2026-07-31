@@ -15,6 +15,7 @@ templates = Jinja2Templates(directory="app/templates")
 def action_submission_page(request: Request) -> HTMLResponse:
     """Render the action submission page for browser clients."""
     return templates.TemplateResponse(
+        request,
         "action_submission.html",
-        {"request": request},
+        {},
     )

@@ -2,8 +2,11 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 
 from app.api.action_routes import router as action_router
+from app.api.dashboard_routes import router as dashboard_router
+from app.api.execution_routes import router as execution_router
 from app.core.config import settings
 from app.core.logging import get_logger, setup_logging
 from app.database.base import Base
@@ -35,12 +38,6 @@ app.add_middleware(
 )
 
 
-@app.get("/")
-def root():
-    """Root endpoint returning API information."""
-    return {"message": "Graduated Autonomy Engine API", "version": settings.VERSION}
-
-
 @app.get("/health")
 def health():
     """Health check endpoint."""
@@ -50,5 +47,10 @@ def health():
         "version": settings.VERSION,
     }
 
+# Static files (CSS, JS, images)
+app.mount("/static", StaticFiles(directory="app/static"), name="static")
 
+# Routers — dashboard first so / redirect is registered early
+app.include_router(dashboard_router)
 app.include_router(action_router)
+app.include_router(execution_router)

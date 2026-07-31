@@ -1,0 +1,311 @@
+{% extends "base.html" %}
+
+{% block title %}User Confirmation{% endblock %}
+{% block page_title %}User Confirmation{% endblock %}
+
+{% block head %}
+<style>
+  .gae-confirmation-header {
+    border-left: 4px solid var(--gae-warning);
+    background: var(--gae-surface);
+  }
+  .gae-score-badge-lg {
+    font-size: 2rem;
+    font-weight: 800;
+    color: var(--gae-warning);
+    background: var(--gae-warning-bg);
+    border: 1px solid var(--gae-warning-l);
+    width: 80px;
+    height: 80px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 0.75rem;
+    box-shadow: var(--gae-shadow-sm);
+  }
+</style>
+{% endblock %}
+
+{% block content %}
+
+{# ═══════════════════════════════════════════════════════════
+   PAGE HEADER
+════════════════════════════════════════════════════════════ #}
+<div class="gae-page-header">
+  <div>
+    <h1 class="gae-page-header__title">User Confirmation</h1>
+    <p class="gae-page-header__subtitle">
+      Explicit human-in-the-loop authorization required for MEDIUM risk classification.
+    </p>
+  </div>
+  <div class="gae-page-header__actions">
+    <a href="/workflow" id="backToWorkflowBtn" class="btn gae-btn-outline">
+      <i class="bi bi-arrow-left me-2"></i>Back to Workflow
+    </a>
+  </div>
+</div>
+
+{# Alert messages #}
+<div id="alertContainer" class="mb-4" aria-live="polite"></div>
+
+{# ═══════════════════════════════════════════════════════════
+   STATES
+════════════════════════════════════════════════════════════ #}
+<div id="stateContainer">
+
+  {# 1. LOADING STATE #}
+  <div id="loadingState" class="text-center py-5">
+    <div class="spinner-border text-warning mb-3" style="width: 3rem; height: 3rem;" role="status">
+      <span class="visually-hidden">Loading...</span>
+    </div>
+    <h4 class="text-secondary fw-normal">Retrieving Confirmation Details...</h4>
+  </div>
+
+  {# 2. ERROR STATE #}
+  <div id="errorState" class="d-none py-4 text-center">
+    <div class="gae-alert gae-alert--danger mb-4 mx-auto" style="max-width: 600px;" role="alert">
+      <i class="bi bi-exclamation-triangle-fill gae-alert__icon"></i>
+      <div class="gae-alert__body text-start">
+        <div class="gae-alert__title">Error loading request</div>
+        <div class="gae-alert__message" id="errorMessage">The requested action or confirmation could not be loaded.</div>
+      </div>
+    </div>
+    <button class="btn gae-btn-primary px-4" id="retryBtn">
+      <i class="bi bi-arrow-clockwise me-2"></i>Retry
+    </button>
+  </div>
+
+  {# 3. EMPTY STATE #}
+  <div id="emptyState" class="d-none text-center py-5">
+    <div class="mb-4">
+      <i class="bi bi-person-fill-lock" style="font-size: 4rem; color: var(--gae-text-muted)"></i>
+    </div>
+    <h3>No Action Specified</h3>
+    <p class="text-muted mb-4">Please return to the Decision Dashboard and select an action requiring confirmation.</p>
+    <a href="/workflow" class="btn gae-btn-primary">Go to Workflow</a>
+  </div>
+
+  {# 4. DATA PRESENTATION STATE #}
+  <div id="dataState" class="d-none">
+    
+    {# Top warning banner #}
+    <div class="gae-card gae-confirmation-header p-4 mb-4">
+      <div class="d-flex align-items-start gap-3">
+        <div class="bg-warning-subtle text-warning p-2 rounded" style="border: 1px solid var(--gae-warning-l)">
+          <i class="bi bi-exclamation-octagon-fill fs-3"></i>
+        </div>
+        <div>
+          <h4 class="mb-1 text-dark">Action Blocked: Awaiting User Confirmation</h4>
+          <p class="mb-0 text-secondary small">
+            This action has been paused under Medium-risk policy criteria. Please review the summary and submit your decision below.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="row g-4">
+      
+      {# Left Column — Summary & Details #}
+      <div class="col-12 col-lg-8 d-flex flex-column gap-4">
+        
+        {# Summary Card #}
+        <div class="gae-card">
+          <div class="gae-card__header">
+            <h2 class="gae-card__title">
+              <i class="bi bi-card-text me-2" style="color:var(--gae-brand-primary)"></i>
+              Action Summary
+            </h2>
+            <span class="badge bg-light text-dark border gae-code" id="viewActionId">n/a</span>
+          </div>
+          <div class="gae-card__body">
+            <div class="row g-3">
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Agent Identity</span>
+                <strong id="viewAgentName">n/a</strong>
+              </div>
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Operation Type</span>
+                <span class="badge bg-light text-primary border" id="viewActionType">n/a</span>
+              </div>
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Scope Domain</span>
+                <strong id="viewDomain">n/a</strong>
+              </div>
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Records Affected</span>
+                <strong id="viewRecordsAffected">n/a</strong>
+              </div>
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Agent Confidence</span>
+                <strong id="viewConfidence">n/a</strong>
+              </div>
+              <div class="col-6 col-sm-4">
+                <span class="gae-text-muted small d-block">Submitted By</span>
+                <strong id="viewSubmittedBy">n/a</strong>
+              </div>
+              <div class="col-12">
+                <hr class="gae-divider my-2" />
+                <span class="gae-text-muted small d-block mb-1">Intent Description</span>
+                <p id="viewDescription" class="mb-0 text-secondary bg-light p-3 rounded border">n/a</p>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {# Reason Card #}
+        <div class="gae-card">
+          <div class="gae-card__header">
+            <h2 class="gae-card__title">
+              <i class="bi bi-info-circle me-2" style="color:var(--gae-warning)"></i>
+              Reason for Confirmation
+            </h2>
+          </div>
+          <div class="gae-card__body">
+            <blockquote class="blockquote mb-0 text-secondary p-3 bg-light rounded border border-warning-subtle" style="font-size: 0.9rem; border-left: 3px solid var(--gae-warning) !important;">
+              <p class="mb-0" id="viewReason">n/a</p>
+            </blockquote>
+          </div>
+        </div>
+
+      </div>
+
+      {# Right Column — Score & Decisive Buttons #}
+      <div class="col-12 col-lg-4 d-flex flex-column gap-4">
+        
+        {# Evaluation Details #}
+        <div class="gae-card">
+          <div class="gae-card__header">
+            <h2 class="gae-card__title">
+              <i class="bi bi-shield-check me-2" style="color:var(--gae-success)"></i>
+              Risk Classification
+            </h2>
+          </div>
+          <div class="gae-card__body text-center">
+            
+            <div class="gae-score-badge-lg" id="viewRiskScore">--</div>
+            
+            <div class="mb-3">
+              <span class="gae-badge gae-badge--warning fs-6 px-3 py-1">MEDIUM RISK</span>
+            </div>
+
+            <div class="p-3 bg-light rounded text-start border mb-2">
+              <span class="gae-text-muted small">Recommendation</span>
+              <strong id="viewRecommendation" class="text-dark d-block mt-1">n/a</strong>
+            </div>
+            
+            <div class="d-flex justify-content-between align-items-center bg-light px-3 py-2 rounded border">
+              <span class="gae-text-muted small">Policy Applied</span>
+              <span class="badge bg-white text-secondary border" id="viewPolicyName">n/a</span>
+            </div>
+
+          </div>
+        </div>
+
+        {# Final Decision Buttons Card #}
+        <div class="gae-card">
+          <div class="gae-card__header">
+            <h2 class="gae-card__title">
+              <i class="bi bi-patch-question me-2" style="color:var(--gae-brand-primary)"></i>
+              Decide Action
+            </h2>
+          </div>
+          <div class="gae-card__body">
+            <p class="text-muted small mb-3">
+              As an authorized administrator, submit your decision to approve execution or cancel this transaction.
+            </p>
+            <div class="d-flex flex-column gap-2" id="decisionButtonContainer">
+              <button class="btn btn-success py-2 w-100" id="approveBtn">
+                <i class="bi bi-check-circle me-2"></i>Approve Execution
+              </button>
+              <button class="btn btn-danger py-2 w-100" id="rejectBtn">
+                <i class="bi bi-x-circle me-2"></i>Reject &amp; Cancel
+              </button>
+            </div>
+            <div id="decisionStatusMessage" class="mt-2 text-center d-none">
+              {# Injected post-decision status #}
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </div>
+
+</div>
+
+{# ═══════════════════════════════════════════════════════════
+   CONFIRMATION MODALS
+════════════════════════════════════════════════════════════ #}
+
+{# 1. APPROVE MODAL #}
+<div class="modal fade" id="approveModal" tabindex="-1" aria-labelledby="approveModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content gae-card border-0">
+      <div class="modal-header gae-card__header">
+        <h5 class="modal-title gae-card__title text-success" id="approveModalLabel">
+          <i class="bi bi-check-circle-fill me-2"></i>Approve Action Execution
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body gae-card__body">
+        <form id="approveForm">
+          <p class="text-secondary">Are you sure you want to authorize the execution of this AI agent action?</p>
+          <div class="mb-3">
+            <label for="approveActor" class="gae-form-label">Authorized Approver Name</label>
+            <input type="text" class="form-control gae-form-control" id="approveActor" value="Admin" required minlength="1" maxlength="50">
+            <div class="gae-form-hint">Your identifier will be permanently logged in the audit trail.</div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn gae-btn-outline" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-success" id="confirmApproveSubmit">
+              Confirm &amp; Execute
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{# 2. REJECT MODAL #}
+<div class="modal fade" id="rejectModal" tabindex="-1" aria-labelledby="rejectModalLabel" aria-hidden="true">
+  <div class="modal-dialog modal-dialog-centered">
+    <div class="modal-content gae-card border-0">
+      <div class="modal-header gae-card__header">
+        <h5 class="modal-title gae-card__title text-danger" id="rejectModalLabel">
+          <i class="bi bi-x-circle-fill me-2"></i>Reject &amp; Cancel Action
+        </h5>
+        <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+      </div>
+      <div class="modal-body gae-card__body">
+        <form id="rejectForm">
+          <p class="text-secondary">Provide the cancellation reason. The requesting agent will be blocked from running this operation.</p>
+          <div class="mb-3">
+            <label for="rejectActor" class="gae-form-label">Authorized Rejecter Name</label>
+            <input type="text" class="form-control gae-form-control" id="rejectActor" value="Admin" required minlength="1" maxlength="50">
+          </div>
+          <div class="mb-3">
+            <label for="rejectReason" class="gae-form-label">Rejection Reason</label>
+            <textarea class="form-control gae-form-control" id="rejectReason" rows="3" placeholder="Specify policy violation or risk concern..." required minlength="5"></textarea>
+            <div class="invalid-feedback">Please specify a reason of at least 5 characters.</div>
+          </div>
+          <div class="d-flex justify-content-end gap-2 mt-3">
+            <button type="button" class="btn gae-btn-outline" data-bs-dismiss="modal">Close</button>
+            <button type="submit" class="btn btn-danger" id="confirmRejectSubmit">
+              Confirm Rejection
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="/static/js/confirmation.js"></script>
+{% endblock %}
